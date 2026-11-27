@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Планер">
+<title>Планер</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--tx:#16202b;--mut:#6a7684;--ln:#dde2e8;--ac:#0e8f8a;--on:#fff;--hi:#d9443f;--md:#d99a1b;--lo:#2e9e63;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--tx:#e8edf2;--mut:#8a97a6;--ln:#27323e;--ac:#35c2bb;--on:#06201f;--hi:#f0645f;--md:#eab33c;--lo:#4cc283;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--tx:#e8edf2;--mut:#8a97a6;--ln:#27323e;--ac:#35c2bb;--on:#06201f;--hi:#f0645f;--md:#eab33c;--lo:#4cc283;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
+h1{font-size:28px;margin:0;letter-spacing:-.5px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 16px 20px;-webkit-overflow-scrolling:touch}
+.wrap{max-width:960px;margin:0 auto}
+nav{display:flex;background:var(--card);border-top:1px solid var(--ln)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 2px 8px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:21px;line-height:1}
+nav button.on{color:var(--ac);font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:11px 12px;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.row{display:flex;gap:8px;margin-bottom:12px}
+.row input{flex:1}
+.pri{background:var(--ac);color:var(--on);border:0;border-radius:12px;padding:11px 16px;font-weight:600}
+.ic{border:1px solid var(--ln);background:var(--card);border-radius:50%;width:40px;height:40px;font-size:18px}
+.seg{display:flex;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 2px;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--ac);color:var(--on);font-weight:600}
+.board{display:block}
+.col{display:none}.col.on{display:block}
+.col h3{margin:4px 2px 10px;font-size:15px}.col h3 span{color:var(--mut);font-weight:400}
+@media(min-width:760px){.board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}.col{display:block}.seg{display:none}}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.ct{word-break:break-word;margin-bottom:10px}
+.cf{display:flex;align-items:center;gap:6px}
+.sp{flex:1}
+.cf button,.x{border:1px solid var(--ln);background:none;border-radius:9px;min-width:36px;height:34px;font-size:16px}
+.b{font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;border:1.5px solid}
+.b.high{color:var(--hi)}.b.mid{color:var(--md)}.b.low{color:var(--lo)}
+.mut{color:var(--mut);font-size:14px;margin:4px 2px}
+.hh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hn{font-weight:600;word-break:break-word}
+.st{color:var(--ac);font-weight:700;font-size:14px;margin-top:2px}
+.days{display:flex;gap:6px;margin-top:12px}
+.days button{flex:1;border:1px solid var(--ln);background:none;border-radius:10px;padding:7px 0;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px}
+.days button i{font-style:normal;font-size:16px}
+.days button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.days button.td{border-color:var(--tx);border-width:2px}
+.habits{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media(min-width:760px){.habits{grid-template-columns:1fr 1fr}}
+.ring{position:relative;width:min(70vw,260px);aspect-ratio:1;margin:14px auto}
+.ring svg{width:100%;height:100%}
+.ring .c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,14vw,56px);font-weight:700;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.chips button{border:1px solid var(--ln);background:var(--card);border-radius:20px;padding:7px 16px}
+.chips button.on{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+.chips button:disabled,#ft:disabled{opacity:.5}
+#ft{width:100%;margin-bottom:6px}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.ctl .pri{min-width:140px;padding:14px}
+.ctl .sec{border:1px solid var(--ln);background:var(--card);border-radius:12px;padding:14px 20px}
+.ok{text-align:center;color:var(--ac);font-weight:600;margin-top:12px}
+textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+.pb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.pb .sec{border:1px solid var(--ln);background:var(--card);border-radius:12px;padding:11px 14px}
+.sec{border:1px solid var(--ln);background:var(--card);border-radius:12px;padding:11px 14px}
+.ned{height:50vh;min-height:240px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tg span,.tg button{font-size:12px;color:var(--ac);border:1px solid var(--ln);border-radius:20px;padding:2px 9px;background:none}
+.tg.all{margin:0 0 12px}.tg.all button{padding:6px 12px;font-size:13px}.tg.all button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.np{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#ns{-webkit-appearance:none}
+h2{font-size:17px;margin:16px 0 6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const K='planner_v1';
+let S={theme:null,tasks:[],habits:[],notes:[],dur:25,col:'todo'},tab='board',ptxt='',pmsg='',nq='',ne=null;
+try{const r=localStorage.getItem(K);if(r)Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const DL={high:'Высокий',mid:'Средний',low:'Лёгкий'};
+const COLS=[['todo','К выполнению'],['doing','В процессе'],['done','Готово']];
+const eff=()=>S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme}
+
+/* Канбан */
+function card(t,i){return `<div class="card"><div class="ct">${esc(t.t)}</div><div class="cf"><span class="b ${t.d}">${DL[t.d]}</span><span class="sp"></span>${i>0?`<button data-a="mv" data-id="${t.id}" data-n="-1" aria-label="Назад">‹</button>`:''}${i<2?`<button data-a="mv" data-id="${t.id}" data-n="1" aria-label="Вперёд">›</button>`:''}<button data-a="dt" data-id="${t.id}" aria-label="Удалить">✕</button></div></div>`}
+function vBoard(){
+ const cnt=s=>S.tasks.filter(t=>t.s===s).length;
+ return `<div class="row"><input id="nt" placeholder="Новая задача" maxlength="120"><select id="nd"><option value="high">Высокий</option><option value="mid" selected>Средний</option><option value="low">Лёгкий</option></select><button class="pri" data-a="addt" aria-label="Добавить">＋</button></div>
+ <div class="seg">${COLS.map(([k,n])=>`<button class="${S.col===k?'on':''}" data-a="col" data-k="${k}">${n} ${cnt(k)}</button>`).join('')}</div>
+ <div class="board">${COLS.map(([k,n],i)=>`<section class="col ${S.col===k?'on':''}"><h3>${n} <span>${cnt(k)}</span></h3>${S.tasks.filter(t=>t.s===k).map(t=>card(t,i)).join('')||'<p class="mut">Пусто</p>'}</section>`).join('')}</div>`}
+
+/* Привычки */
+function streak(h){const set=new Set(h.days);let c=0,d=new Date();if(!set.has(dk(d)))d.setDate(d.getDate()-1);while(set.has(dk(d))){c++;d.setDate(d.getDate()-1)}return c}
+function dw(n){const a=n%100,b=n%10;return a>10&&a<15?'дней':b===1?'день':b>1&&b<5?'дня':'дней'}
+function vHabits(){
+ const WD=['вс','пн','вт','ср','чт','пт','сб'];
+ const items=S.habits.map(h=>{const set=new Set(h.days),n=streak(h);let ds='';
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dk(d);ds+=`<button class="${set.has(k)?'on':''} ${i===0?'td':''}" data-a="hd" data-id="${h.id}" data-k="${k}"><span>${WD[d.getDay()]}</span><i>${set.has(k)?'✓':'·'}</i></button>`}
+  return `<div class="card"><div class="hh"><div><div class="hn">${esc(h.n)}</div><div class="st">Серия: ${n} ${dw(n)}</div></div><button class="x" data-a="dh" data-id="${h.id}" aria-label="Удалить">✕</button></div><div class="days">${ds}</div></div>`}).join('');
+ return `<div class="row"><input id="nh" placeholder="Новая привычка" maxlength="80"><button class="pri" data-a="addh" aria-label="Добавить">＋</button></div><div class="habits">${items||'<p class="mut">Привычек пока нет. Добавьте первую.</p>'}</div>`}
+
+/* Фокус */
+const C=2*Math.PI*90;
+let T={run:false,left:S.dur*60,end:0,iv:null,task:'',msg:''};
+const fmt=s=>p2(Math.floor(s/60))+':'+p2(s%60);
+function tick(){T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));upd();if(T.left===0)fin()}
+function upd(){const a=$('#tm'),r=$('#rg');if(a)a.textContent=fmt(T.left);if(r)r.setAttribute('stroke-dashoffset',C*(1-T.left/(S.dur*60)))}
+function stop(){clearInterval(T.iv);T.run=false}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},600)}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function fin(){stop();const t=S.tasks.find(x=>x.id===T.task);T.msg='Фокус завершён'+(t?': '+t.t:'');T.left=S.dur*60;beep();render()}
+function vFocus(){
+ const opts=S.tasks.filter(t=>t.s!=='done');
+ if(T.task&&!opts.some(t=>t.id===T.task))T.task='';
+ return `<select id="ft" ${T.run?'disabled':''}><option value="">Без задачи</option>${opts.map(t=>`<option value="${t.id}" ${T.task===t.id?'selected':''}>${esc(t.t)} (${DL[t.d]})</option>`).join('')}</select>
+ <div class="chips">${[15,25,45,60].map(m=>`<button class="${S.dur===m?'on':''}" data-a="dur" data-m="${m}" ${T.run?'disabled':''}>${m} мин</button>`).join('')}</div>
+ <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--ln)" stroke-width="10"/><circle id="rg" cx="100" cy="100" r="90" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-T.left/(S.dur*60))}" transform="rotate(-90 100 100)"/></svg><div class="c" id="tm">${fmt(T.left)}</div></div>
+ <div class="ctl"><button class="pri" data-a="${T.run?'pause':'start'}">${T.run?'Пауза':'Старт'}</button><button class="sec" data-a="reset">Сброс</button></div>
+ ${T.msg?`<div class="ok">${esc(T.msg)}</div>`:''}`}
+
+/* Умные заметки */
+const tags=b=>[...new Set((b.match(/#[\p{L}\d_]+/gu)||[]).map(x=>x.toLowerCase()))];
+const ntitle=n=>n.b.split('\n')[0].trim()||'Без названия';
+const tagsHtml=b=>tags(b).map(t=>`<span>${esc(t)}</span>`).join('');
+function nlist(){
+ const q=nq.trim().toLowerCase();
+ const L=S.notes.filter(n=>!q||n.b.toLowerCase().includes(q)).sort((a,b)=>(b.p?1:0)-(a.p?1:0)||b.u-a.u);
+ return L.map(n=>`<div class="card" data-a="ne" data-id="${n.id}"><div class="hn">${n.p?'📌 ':''}${esc(ntitle(n))}</div><div class="mut np">${esc(n.b.split('\n').slice(1).join(' ').trim().slice(0,160))}</div><div class="tg">${tagsHtml(n.b)}</div></div>`).join('')||'<p class="mut">'+(S.notes.length?'Ничего не найдено':'Заметок пока нет. Создайте первую.')+'</p>'}
+function vNotes(){
+ if(ne){const n=S.notes.find(x=>x.id===ne);if(n)return `<div class="row"><button class="sec" data-a="nb">‹ Назад</button><span class="sp"></span><button class="sec" data-a="np" aria-label="Закрепить">${n.p?'📌 Закреплено':'📌'}</button><button class="sec" data-a="nk">В задачи</button><button class="sec" data-a="nx" aria-label="Удалить">✕</button></div><textarea id="nb" class="ned" placeholder="Первая строка — заголовок. Теги пишите через #">${esc(n.b)}</textarea><div class="tg" id="ntg">${tagsHtml(n.b)}</div>`;ne=null}
+ const all=[...new Set(S.notes.flatMap(n=>tags(n.b)))];
+ return `<div class="row"><input id="ns" type="search" placeholder="Поиск по тексту и #тегам" value="${esc(nq)}"><button class="pri" data-a="addn" aria-label="Новая заметка">＋</button></div>${all.length?`<div class="tg all">${all.map(t=>`<button class="${nq.trim().toLowerCase()===t?'on':''}" data-a="nt" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<div id="nl">${nlist()}</div>`}
+
+/* Профиль */
+function vProf(){return `<h2>Профиль</h2><p class="mut">Экспорт сохраняет задачи, привычки и настройки в JSON. Импорт заменяет текущие данные.</p>
+ <div class="pb"><button class="pri" data-a="exp">Экспорт</button><button class="sec" data-a="impt">Импорт из текста</button><button class="sec" data-a="impf">Импорт из файла</button></div>
+ <input type="file" id="fi" accept=".json,application/json" hidden>
+ <textarea id="pt" placeholder="Здесь появится JSON профиля. Для импорта вставьте JSON сюда." spellcheck="false">${esc(ptxt)}</textarea>
+ ${pmsg?`<div class="ok">${esc(pmsg)}</div>`:''}`}
+
+function exp(){
+ const j=JSON.stringify({app:'planner',v:1,data:{theme:S.theme,tasks:S.tasks,habits:S.habits,notes:S.notes,dur:S.dur}},null,2);
+ ptxt=j;pmsg='JSON готов';
+ try{navigator.clipboard.writeText(j).then(()=>{pmsg='JSON скопирован в буфер обмена';render()},()=>{})}catch(e){}
+ try{const f=new File([j],'planner-profile.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{})}catch(e){}
+ render()}
+function imp(txt){
+ try{const o=JSON.parse(txt),d=o.data||o;
+  if(!Array.isArray(d.tasks)||!Array.isArray(d.habits))throw 0;
+  S.tasks=d.tasks.map(t=>({id:t.id||uid(),t:String(t.t||''),d:DL[t.d]?t.d:'mid',s:['todo','doing','done'].includes(t.s)?t.s:'todo'}));
+  S.habits=d.habits.map(h=>({id:h.id||uid(),n:String(h.n||''),days:Array.isArray(h.days)?h.days.map(String):[]}));
+  if(Array.isArray(d.notes))S.notes=d.notes.map(n=>({id:n.id||uid(),b:String(n.b||''),p:n.p?1:0,u:+n.u||Date.now()}));
+  S.theme=d.theme==='dark'||d.theme==='light'?d.theme:null;
+  S.dur=[15,25,45,60].includes(d.dur)?d.dur:25;
+  save();applyTheme();stop();T.left=S.dur*60;pmsg='Профиль загружен'}
+ catch(e){pmsg='Не удалось прочитать JSON: проверьте файл'}
+ render()}
+
+/* Рендер */
+const V={board:vBoard,habits:vHabits,focus:vFocus,notes:vNotes,prof:vProf};
+const TT={board:['Канбан','🗂'],habits:['Привычки','✅'],focus:['Фокус','⏱'],notes:['Заметки','📝'],prof:['Профиль','👤']};
+function render(){
+ $('#app').innerHTML=`<header><h1>${TT[tab][0]}</h1><button class="ic" data-a="th" aria-label="Сменить тему">${eff()==='dark'?'☀️':'🌙'}</button></header><main><div class="wrap">${V[tab]()}</div></main><nav>${Object.entries(TT).map(([k,[n,i]])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><span>${i}</span>${n}</button>`).join('')}</nav>`}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='tab'){tab=b.dataset.k;render()}
+ else if(a==='th'){S.theme=eff()==='dark'?'light':'dark';applyTheme();save();render()}
+ else if(a==='col'){S.col=b.dataset.k;save();render()}
+ else if(a==='addt'){const i=$('#nt'),v=i.value.trim();if(!v)return;S.tasks.push({id:uid(),t:v,d:$('#nd').value,s:S.col==='done'?'todo':S.col});save();render()}
+ else if(a==='mv'){const t=S.tasks.find(x=>x.id===id),i=COLS.findIndex(c=>c[0]===t.s)+(+b.dataset.n);t.s=COLS[i][0];save();render()}
+ else if(a==='dt'){S.tasks=S.tasks.filter(x=>x.id!==id);save();render()}
+ else if(a==='addh'){const v=$('#nh').value.trim();if(!v)return;S.habits.push({id:uid(),n:v,days:[]});save();render()}
+ else if(a==='hd'){const h=S.habits.find(x=>x.id===id),k=b.dataset.k,i=h.days.indexOf(k);i<0?h.days.push(k):h.days.splice(i,1);save();render()}
+ else if(a==='dh'){S.habits=S.habits.filter(x=>x.id!==id);save();render()}
+ else if(a==='dur'){S.dur=+b.dataset.m;T.left=S.dur*60;T.msg='';save();render()}
+ else if(a==='start'){T.msg='';T.end=Date.now()+T.left*1000;T.run=true;T.iv=setInterval(tick,250);render()}
+ else if(a==='pause'){tick();stop();render()}
+ else if(a==='reset'){stop();T.left=S.dur*60;T.msg='';render()}
+ else if(a==='addn'){const n={id:uid(),b:'',p:0,u:Date.now()};S.notes.push(n);ne=n.id;nq='';save();render();const t=$('#nb');if(t)t.focus()}
+ else if(a==='ne'){ne=id;render()}
+ else if(a==='nb'){const n=S.notes.find(x=>x.id===ne);if(n&&!n.b.trim())S.notes=S.notes.filter(x=>x!==n);ne=null;save();render()}
+ else if(a==='np'){const n=S.notes.find(x=>x.id===ne);n.p=n.p?0:1;save();render()}
+ else if(a==='nk'){const n=S.notes.find(x=>x.id===ne);S.tasks.push({id:uid(),t:ntitle(n).slice(0,120),d:'mid',s:'todo'});save();b.textContent='Добавлено ✓';b.disabled=true}
+ else if(a==='nx'){S.notes=S.notes.filter(x=>x.id!==ne);ne=null;save();render()}
+ else if(a==='nt'){const t=b.dataset.t;nq=nq.trim().toLowerCase()===t?'':t;render()}
+ else if(a==='exp')exp();
+ else if(a==='impt'){ptxt=$('#pt').value;imp(ptxt)}
+ else if(a==='impf')$('#fi').click();
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='ft')T.task=e.target.value;
+ if(e.target.id==='fi'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{ptxt=String(r.result);imp(ptxt)};r.readAsText(e.target.files[0])}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='nt')document.querySelector('[data-a=addt]').click();if(e.target.id==='nh')document.querySelector('[data-a=addh]').click()});
+document.addEventListener('input',e=>{
+ if(e.target.id==='ns'){nq=e.target.value;$('#nl').innerHTML=nlist()}
+ if(e.target.id==='nb'){const n=S.notes.find(x=>x.id===ne);if(!n)return;n.b=e.target.value;n.u=Date.now();save();$('#ntg').innerHTML=tagsHtml(n.b)}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.run)tick()});
+
+try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0e8f8a';x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='bold 110px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('✓',90,98);const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL();document.head.appendChild(l)}catch(e){}
+applyTheme();render();
+</script>
+</body>
+</html>
