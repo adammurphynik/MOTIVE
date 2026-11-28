@@ -1,59 +1,49 @@
-name: Build Android APK
-
+name: Build Signed APK (HTML)
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: 17
 
-      - name: Prepare web files
+      - name: Prepare Capacitor project
         run: |
           mkdir -p www
-          cp index.html www/index.html
-
-      - name: Configure and build Capacitor project
-        run: |
+          cp index.html www/
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.planner.app",
-            "appName": "Планер",
-            "webDir": "www",
-            "server": {
-              "androidScheme": "https"
-            }
-          }
-          EOF
+          npx cap init "Планер" com.my.planner --web-dir www
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      - name: Build unsigned release APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease
 
-      - name: Upload APK
+      - name: Sign APK
+        id: sign_app
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: android/app/build/outputs/apk/release
+          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: planner-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: planner-signed-apk
+          path: ${{ steps.sign_app.outputs.signedReleaseFile }}
